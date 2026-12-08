@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Department</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f8f9fa; }
+        .card { max-width: 400px; background: #fff; padding: 24px; border: 1px solid #ddd; border-radius: 6px; }
+        input { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; }
+        button { padding: 9px 16px; background: #198754; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        .err { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Add Department</h2>
+        {% if error %}<p class="err">{{ error }}</p>{% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <label>Department Number</label>
+            <input type="number" name="department_id" value="{{ department_id|default:'' }}" required>
+            <label>Department Name</label>
+            <input type="text" name="department_name" value="{{ department_name|default:'' }}" required>
+            <button type="submit">Save</button>
+            <a href="{% url 'index' %}" style="margin-left:10px;">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

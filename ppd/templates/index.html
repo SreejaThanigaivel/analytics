@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>REC College - Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f8f9fa; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .bar { background: #fff; padding: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
+        .btn { padding: 7px 12px; text-decoration: none; border-radius: 4px; color: #fff; font-size: 13px; border: none; cursor: pointer; }
+        .green { background: #198754; } .blue { background: #0d6efd; } .red { background: #dc3545; } .dark { background: #212529; } .gray { background: #6c757d; }
+        table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 24px; }
+        th, td { border: 1px solid #ddd; padding: 9px; text-align: left; }
+        th { background: #212529; color: #fff; }
+        .right { text-align: right; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <div>
+            <h2 style="margin:0;">REC College Portal</h2>
+            <small>Role: <strong>{{ role|upper }}</strong> | Department: <strong>{% if user_dept %}{{ user_dept }}{% else %}All Departments{% endif %}</strong></small>
+        </div>
+        <div>
+            {% if can_add_department %}<a href="{% url 'add_department' %}" class="btn green">+ Add Department</a>{% endif %}
+            {% if can_add_student %}<a href="{% url 'add_student' %}" class="btn green">+ Add Student</a>{% endif %}
+            {% if can_add_staff %}<a href="{% url 'add_staff' %}" class="btn green">+ Add Staff</a>{% endif %}
+            <a href="{% url 'logout' %}" class="btn red">Logout</a>
+        </div>
+    </div>
+
+    <form method="GET" class="bar">
+        {% if is_global %}
+            <label>Department:</label>
+            <select name="department" onchange="this.form.submit()">
+                <option value="">All Departments</option>
+                {% for d in departments %}
+                    <option value="{{ d.department_id }}" {% if selected_dept == d.department_id|stringformat:"s" %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+        <label>Section:</label>
+        <select name="section" onchange="this.form.submit()">
+            <option value="">All Sections</option>
+            {% for s in available_sections %}
+                <option value="{{ s }}" {% if selected_section == s %}selected{% endif %}>Section {{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn dark">Filter</button>
+        <a href="{% url 'index' %}" class="btn gray">Reset</a>
+    </form>
+
+    <h3>Student Records</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th><th>Roll</th><th>Section</th><th>CGPA</th><th>Mentor</th><th>Department</th>
+                {% if can_update_student or can_delete_student %}<th class="right">Actions</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td>{{ s.Name }}</td><td>{{ s.Roll|default:"-" }}</td><td>{{ s.section|default:"-" }}</td>
+                <td>{{ s.cgpa|default:"-" }}</td><td>{{ s.mentor|default:"-" }}</td><td>{{ s.department|default:"-" }}</td>
+                {% if can_update_student or can_delete_student %}
+                    <td class="right">
+                        {% if can_update_student %}<a href="{% url 'update' s.id %}" class="btn blue">Update</a>{% endif %}
+                        {% if can_delete_student %}<a href="{% url 'delete' s.id %}" class="btn red" onclick="return confirm('Delete?');">Delete</a>{% endif %}
+                    </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center;">No student records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if can_view_staff %}
+        <h3>Department Staff</h3>
+        <table>
+            <thead>
+                <tr><th>Email</th><th>Designation</th><th>Department</th>{% if can_delete_staff %}<th class="right">Actions</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+                {% for st in staff_members %}
+                <tr>
+                    <td>{{ st.email }}</td><td>{{ st.get_designation_display }}</td><td>{{ st.department|default:"-" }}</td>
+                    {% if can_delete_staff %}
+                        <td class="right"><a href="{% url 'delete_staff' st.id %}" class="btn red" onclick="return confirm('Delete?');">Delete</a></td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align:center;">No staff records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Staff</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f8f9fa; }
+        .card { max-width: 400px; background: #fff; padding: 24px; border: 1px solid #ddd; border-radius: 6px; }
+        input, select { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; }
+        button { padding: 9px 16px; background: #198754; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        .err { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Add Staff</h2>
+        {% if error %}<p class="err">{{ error }}</p>{% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <label>Email</label><input type="email" name="email" value="{{ email|default:'' }}" required>
+            <label>Password</label><input type="password" name="password" required>
+            <label>Designation</label>
+            <select name="designation" required>
+                <option value="">-- Select Designation --</option>
+                {% for code, label in allowed_roles %}
+                    <option value="{{ code }}" {% if selected_designation == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <label>Department</label>
+            {% if is_global %}
+                <select name="department">
+                    <option value="">-- Select Department --</option>
+                    {% for d in departments %}
+                        <option value="{{ d.department_id }}">{{ d }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <input type="text" value="{{ user_dept }}" disabled>
+            {% endif %}
+            <button type="submit">Save</button>
+            <a href="{% url 'index' %}" style="margin-left:10px;">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>
